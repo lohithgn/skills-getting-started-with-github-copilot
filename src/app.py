@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import RedirectResponse
 import os
 from pathlib import Path
+import copy
 
 app = FastAPI(title="Mergington High School API",
               description="API for viewing and signing up for extracurricular activities")
@@ -19,8 +20,8 @@ current_dir = Path(__file__).parent
 app.mount("/static", StaticFiles(directory=os.path.join(Path(__file__).parent,
           "static")), name="static")
 
-# In-memory activity database
-activities = {
+# In-memory activity database template
+ACTIVITIES_TEMPLATE = {
     "Chess Club": {
         "description": "Learn strategies and compete in chess tournaments",
         "schedule": "Fridays, 3:30 PM - 5:00 PM",
@@ -76,6 +77,14 @@ activities = {
         "participants": ["ella@mergington.edu", "mason@mergington.edu"]
     }
 }
+
+activities = copy.deepcopy(ACTIVITIES_TEMPLATE)
+
+
+def reset_activities() -> None:
+    """Reset in-memory activities to a known baseline for tests."""
+    global activities
+    activities = copy.deepcopy(ACTIVITIES_TEMPLATE)
 
 
 @app.get("/")
